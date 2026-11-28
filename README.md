@@ -1,8 +1,6 @@
 # SigmaOS-firmware-hub
 
-SigmaOS component: **firmware-hub** — Debian-style release firmware-hub
-(stable/testing/unstable + updates/security) with apt-style pin
-priorities, per DISTRO_INSPIRATION_PLAN.
+SigmaOS component: **firmware-hub** — firmware blob catalog. Every binary firmware artifact (NIC, GPU, Wi-Fi, DSP firmware; initramfs hooks/modules) is registered with provenance (vendor, version, license, source URL) and a SHA-256 digest verified before staging into an initramfs or /lib/firmware. Registry + verification layer only; loading stays in kernel/drivers.
 
 ## Structure
 
@@ -32,22 +30,4 @@ Related SigmaOS **Package Management** repositories:
 - [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
 - [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
 - [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports build engine
-- [SigmaOS-initramfs](../SigmaOS-initramfs/README.md) — SigmaOS initramfs builder
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports build engine
-- [SigmaOS-initramfs](../SigmaOS-initramfs/README.md) — SigmaOS initramfs builder
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
 - [SigmaOS-recovery-system](../SigmaOS-recovery-system/README.md) — SigmaOS snapshot & recovery utility
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
