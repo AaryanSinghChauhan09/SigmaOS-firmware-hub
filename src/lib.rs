@@ -265,4 +265,32 @@ mod tests {
         assert_eq!(loaded.entries.len(), 1);
         assert!(!path.with_extension("tmp").exists());
     }
+
+    #[test]
+    fn remove_entry() {
+        let mut h = FwHub::default();
+        h.register(entry("a", b"1")).unwrap();
+        h.register(entry("b", b"2")).unwrap();
+        assert_eq!(h.entries.len(), 2);
+        h.remove("a").unwrap();
+        assert_eq!(h.entries.len(), 1);
+        assert!(h.entries.contains_key("b"));
+        assert!(matches!(h.remove("a"), Err(FwError::NotFound(_))));
+    }
+
+    #[test]
+    fn load_missing_file_returns_empty() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("nonexistent.json");
+        let h = FwHub::load(&path).unwrap();
+        assert!(h.entries.is_empty());
+    }
+
+    #[test]
+    fn load_invalid_json_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bad.json");
+        std::fs::write(&path, "not json").unwrap();
+        assert!(FwHub::load(&path).is_err());
+    }
 }
