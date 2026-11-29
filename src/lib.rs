@@ -293,4 +293,146 @@ mod tests {
         std::fs::write(&path, "not json").unwrap();
         assert!(FwHub::load(&path).is_err());
     }
+
+    #[test]
+    fn verify_wrong_hash_fails() {
+        let mut h = FwHub::default();
+        h.register(entry("fw", b"correct")).unwrap();
+        // Verify with wrong bytes
+        assert!(matches!(
+            h.verify("fw", b"wrong"),
+            Err(FwError::HashMismatch(_, _, _))
+        ));
+        // Verify with correct bytes
+        assert!(h.verify("fw", b"correct").is_ok());
+    }
+
+    #[test]
+    fn verify_nonexistent_id_fails() {
+        let h = FwHub::default();
+        assert!(matches!(h.verify("nonexistent", b"data"), Err(FwError::NotFound(_))));
+    }
+
+    #[test]
+    fn stage_to_nested_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let nested = dir.path().join("nested/deep/path");
+        let mut h = FwHub::default();
+        h.register(entry("fw", b"data")).unwrap();
+        let p = h.stage("fw", b"data", &nested).unwrap();
+        assert!(p.exists());
+        assert_eq!(std::fs::read(&p).unwrap(), b"data");
+    }
+
+    #[test]
+    fn search_empty_query_matches_all() {
+        let mut h = FwHub::default();
+        h.register(entry("fw1", b"1")).unwrap();
+        h.register(entry("fw2", b"2")).unwrap();
+        let results = h.search("");
+        assert_eq!(results.len(), 2);
+    }
+
+    #[test]
+    fn search_case_insensitive() {
+        let mut h = FwHub::default();
+        let mut e = entry("GPU-Firmware", b"data");
+        e.vendor = "AMD".into();
+        h.register(e).unwrap();
+        // Search should be case-insensitive
+        assert_eq!(h.search("gpu").len(), 1);
+        assert_eq!(h.search("AMD").len(), 1);
+        assert_eq!(h.search("amd").len(), 1);
+    }
+
+    #[test]
+    fn all_fwkind_variants() {
+        let mut h = FwHub::default();
+        for kind in [FwKind::Blob, FwKind::Initramfs, FwKind::Kmod, FwKind::Boot] {
+            let mut e = entry(&format!("fw-{}", kind_str(&kind)), b"data");
+            e.kind = kind;
+            h.register(e).unwrap();
+        }
+        assert_eq!(h.by_kind(FwKind::Blob).len(), 1);
+        assert_eq!(h.by_kind(FwKind::Initramfs).len(), 1);
+        assert_eq!(h.by_kind(FwKind::Kmod).len(), 1);
+        assert_eq!(h.by_kind(FwKind::Boot).len(), 1);
+    }
+
+    #[test]
+    fn entry_metadata_preserved() {
+        let mut h = FwHub::default();
+        let e = FwEntry {
+            id: "test-fw".into(),
+            kind: FwKind::Blob,
+            vendor: "TestVendor".into(),
+            version: "2.0".into(),
+            license: "GPL-3.0".into(),
+            source_url: "https://example.com/fw".into(),
+            sha256: sha256_hex(b"data"),
+            size: 4,
+            registered_unix: 1234567890,
+        };
+        h.register(e.clone()).unwrap();
+        let stored = &h.entries["test-fw"];
+        assert_eq!(stored.vendor, "TestVendor");
+        assert_eq!(stored.version, "2.0");
+        assert_eq!(stored.license, "GPL-3.0");
+        assert_eq!(stored.source_url, "https://example.com/fw");
+        assert_eq!(stored.size, 4);
+        assert_eq!(stored.registered_unix, 1234567890);
+    }
+
+    #[test]
+    fn id_validation_edge_cases() {
+        let mut h = FwHub::default();
+        // Valid IDs
+        assert!(h.register(entry("valid-id_1.0", b"d")).is_ok());
+        assert!(h.register(entry("UPPERCASE", b"d")).is_ok());
+        assert!(h.register(entry("with.dots", b"d")).is_ok());
+        // Invalid IDs
+        assert!(matches!(h.register(entry("", b"d")), Err(FwError::BadName(_))));
+        assert!(matches!(h.register(entry("has/slash", b"d")), Err(FwError::BadName(_))));
+        assert!(matches!(h.register(entry("has space", b"d")), Err(FwError::BadName(_))));
+        assert!(matches!(h.register(entry("has@symbol", b"d")), Err(FwError::BadName(_))));
+    }
+
+    #[test]
+    fn stage_overwrites_existing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut h = FwHub::default();
+        h.register(entry("fw", b"v1")).unwrap();
+        let p1 = h.stage("fw", b"v1", dir.path()).unwrap();
+        assert_eq!(std::fs::read(&p1).unwrap(), b"v1");
+        // Update entry with new hash
+        let mut e = entry("fw", b"v2");
+        e.sha256 = sha256_hex(b"v2");
+        h.entries.insert("fw".into(), e);
+        let p2 = h.stage("fw", b"v2", dir.path()).unwrap();
+        assert_eq!(std::fs::read(&p2).unwrap(), b"v2");
+        assert_eq!(p1, p2); // Same path
+    }
+
+    #[test]
+    fn search_by_vendor() {
+        let mut h = FwHub::default();
+        let mut e1 = entry("fw1", b"d1");
+        e1.vendor = "NVIDIA".into();
+        h.register(e1).unwrap();
+        let mut e2 = entry("fw2", b"d2");
+        e2.vendor = "AMD".into();
+        h.register(e2).unwrap();
+        assert_eq!(h.search("nvidia").len(), 1);
+        assert_eq!(h.search("amd").len(), 1);
+        assert_eq!(h.search("intel").len(), 0);
+    }
+
+    fn kind_str(k: &FwKind) -> &'static str {
+        match k {
+            FwKind::Blob => "blob",
+            FwKind::Initramfs => "initramfs",
+            FwKind::Kmod => "kmod",
+            FwKind::Boot => "boot",
+        }
+    }
 }
