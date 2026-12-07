@@ -310,7 +310,10 @@ mod tests {
     #[test]
     fn verify_nonexistent_id_fails() {
         let h = FwHub::default();
-        assert!(matches!(h.verify("nonexistent", b"data"), Err(FwError::NotFound(_))));
+        assert!(matches!(
+            h.verify("nonexistent", b"data"),
+            Err(FwError::NotFound(_))
+        ));
     }
 
     #[test]
@@ -391,10 +394,22 @@ mod tests {
         assert!(h.register(entry("UPPERCASE", b"d")).is_ok());
         assert!(h.register(entry("with.dots", b"d")).is_ok());
         // Invalid IDs
-        assert!(matches!(h.register(entry("", b"d")), Err(FwError::BadName(_))));
-        assert!(matches!(h.register(entry("has/slash", b"d")), Err(FwError::BadName(_))));
-        assert!(matches!(h.register(entry("has space", b"d")), Err(FwError::BadName(_))));
-        assert!(matches!(h.register(entry("has@symbol", b"d")), Err(FwError::BadName(_))));
+        assert!(matches!(
+            h.register(entry("", b"d")),
+            Err(FwError::BadName(_))
+        ));
+        assert!(matches!(
+            h.register(entry("has/slash", b"d")),
+            Err(FwError::BadName(_))
+        ));
+        assert!(matches!(
+            h.register(entry("has space", b"d")),
+            Err(FwError::BadName(_))
+        ));
+        assert!(matches!(
+            h.register(entry("has@symbol", b"d")),
+            Err(FwError::BadName(_))
+        ));
     }
 
     #[test]
