@@ -9,7 +9,7 @@ version = "0.1.0"
 format = "source"
 id = "sigmaos-firmware-hub"
 license = "GPL-3.0-or-later"
-description = ""
+description = "Firmware blob catalog with provenance and digest verification."
 
 [component.metadata]
 category = "sigmaos"
