@@ -1,6 +1,6 @@
 ---
 name: sigmaos-firmware-hub-maintenance
-description: Maintain SigmaOS-firmware-hub (sigmaos): Firmware blob catalog with provenance and digest verification.
+description: "Maintain SigmaOS-firmware-hub (sigmaos): Firmware blob catalog with provenance and digest verification."
 ---
 
 # SigmaOS-firmware-hub Maintenance & Parity Skill
