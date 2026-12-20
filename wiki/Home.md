@@ -1,6 +1,6 @@
 # SigmaOS-firmware-hub
 
-SigmaOS -firmware-hub component.
+Firmware blob catalog with provenance and digest verification.
 
 ## Overview
 
