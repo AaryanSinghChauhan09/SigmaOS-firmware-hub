@@ -4,7 +4,7 @@ Firmware blob catalog with provenance and digest verification.
 
 ## Overview
 
-`SigmaOS-firmware-hub` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-firmware-hub` — Firmware blob catalog with provenance and digest verification. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
