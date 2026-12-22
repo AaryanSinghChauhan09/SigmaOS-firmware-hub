@@ -3,7 +3,7 @@ name = "sigmaos-firmware-hub"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS firmware blob and initramfs piece catalog with provenance"
+description = "Firmware blob catalog with provenance and digest verification."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
