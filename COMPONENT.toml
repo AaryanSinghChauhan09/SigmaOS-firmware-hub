@@ -8,6 +8,7 @@ kind = "firmware"
 version = "0.1.0"
 format = "source"
 id = "sigmaos-firmware-hub"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Firmware blob catalog with provenance and digest verification."
 
