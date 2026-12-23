@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "firmware-hub"
+name = "SigmaOS-firmware-hub"
 kind = "firmware"
 version = "0.1.0"
 format = "source"
